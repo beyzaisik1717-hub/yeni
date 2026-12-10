@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutup Kulaçları | Yılbaşı Yüzme Kulübü & Etkinlikleri</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        pool: {
+                            deep: '#042f40',
+                            dark: '#083344',
+                            mid: '#0e7490',
+                            light: '#22d3ee',
+                            ice: '#ecfeff',
+                        },
+                        festive: {
+                            red: '#dc2626',
+                            crimson: '#991b1b',
+                            emerald: '#059669',
+                            pine: '#064e3b',
+                            gold: '#f59e0b',
+                            goldLight: '#fde68a',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #042f40;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0e7490;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #dc2626;
+        }
+
+        /* Kar Yağışı Kanvası */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Cam Efektleri */
+        .glass-card {
+            background: rgba(8, 51, 68, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-nav {
+            background: rgba(4, 47, 64, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        /* Işıltılı Kenarlık */
+        .gold-glow {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+        }
+        
+        /* Yılbaşı Işık Zinciri Animasyonu */
+        .twinkle-1 { animation: twinkle 2s infinite alternate; }
+        .twinkle-2 { animation: twinkle 2.5s infinite alternate-reverse; }
+        @keyframes twinkle {
+            0% { opacity: 0.4; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="bg-pool-deep text-slate-100 antialiased selection:bg-festive-red selection:text-white overflow-x-hidden">
+
+    <!-- Kar Yağışı Kanvası -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Üst Bildirim / Kar Kontrol Çubuğu -->
+    <div class="bg-gradient-to-r from-festive-crimson via-festive-red to-festive-pine text-white text-xs sm:text-sm py-2 px-4 relative z-50 border-b border-festive-gold/30">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-medium">
+                <span class="inline-block w-2 h-2 rounded-full bg-festive-gold animate-ping"></span>
+                <span>🎄 31 Aralık Büyük Yılbaşı Kış Yüzüşü Kayıtları Açıldı! Kontenjan Sınırlıdır.</span>
+            </div>
+            <div class="flex items-center gap-3 ml-auto">
+                <button id="toggle-snow-btn" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer">
+                    <i data-lucide="snowflake" class="w-3.5 h-3.5 text-cyan-200"></i>
+                    <span id="snow-status-text">Kar Yağışı: Açık</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigasyon Menüsü -->
+    <header class="sticky top-0 z-40 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-pool-light to-pool-mid flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
+                        <i data-lucide="waves" class="w-6 h-6 text-pool-deep"></i>
+                        <span class="absolute -top-2 -right-2 text-lg transform rotate-12">🎅</span>
+                    </div>
+                    <div>
+                        <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-white">Kutup<span class="text-pool-light">Kulaçları</span></span>
+                        <span class="block text-[10px] uppercase tracking-widest text-festive-gold font-semibold">Yılbaşı Yüzme Kulübü</span>
+                    </div>
+                </a>
+
+                <!-- Masaüstü Menü -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+                    <a href="#etkinlikler" class="text-slate-200 hover:text-festive-gold transition">Yılbaşı Etkinlikleri</a>
+                    <a href="#ipuclari" class="text-slate-200 hover:text-festive-gold transition">Kış Yüzme İpuçları</a>
+                    <a href="#paketler" class="text-slate-200 hover:text-festive-gold transition">Hediye & Üyelik</a>
+                    <a href="#kayit" class="bg-gradient-to-r from-festive-red to-festive-crimson hover:from-red-500 hover:to-red-700 text-white px-5 py-2.5 rounded-full font-semibold shadow-lg shadow-red-600/30 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-festive-goldLight"></i>
+                        <span>Hemen Katıl</span>
+                    </a>
+                </nav>
+
+                <!-- Mobil Menü Butonu -->
+                <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition" aria-label="Menüyü Aç">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobil Açılır Menü -->
+        <div id="mobile-menu" class="hidden md:hidden bg-pool-dark/95 border-b border-white/10 px-4 pt-2 pb-6 space-y-3">
+            <a href="#etkinlikler" class="block py-2.5 px-4 rounded-xl hover:bg-white/10 text-slate-100 font-medium">Yılbaşı Etkinlikleri</a>
+            <a href="#ipuclari" class="block py-2.5 px-4 rounded-xl hover:bg-white/10 text-slate-100 font-medium">Kış Yüzme İpuçları</a>
+            <a href="#paketler" class="block py-2.5 px-4 rounded-xl hover:bg-white/10 text-slate-100 font-medium">Hediye & Üyelik</a>
+            <a href="#kayit" class="block py-3 px-4 rounded-xl bg-festive-red text-white text-center font-semibold shadow-md">Hemen Katıl</a>
+        </div>
+    </header>
+
+    <!-- Kahraman (Hero) Bölümü -->
+    <section class="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden">
+        <!-- Arka Plan Dekoratif Işıklar -->
+        <div class="absolute top-10 left-1/4 w-72 h-72 bg-pool-light/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-10 right-1/4 w-80 h-80 bg-festive-red/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 left-10 w-64 h-64 bg-festive-emerald/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Sol Metin Alanı -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-festive-pine/80 border border-festive-emerald/50 text-emerald-200 text-xs sm:text-sm font-semibold shadow-sm">
+                        <i data-lucide="gift" class="w-4 h-4 text-festive-gold"></i>
+                        <span>2027'ye Suyun Enerjisiyle Merhaba De!</span>
+                    </div>
+
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white">
+                        Kar Taneleri Düşerken <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-pool-light via-white to-festive-gold">Turkuaz Sulara</span> Kulaç At!
+                    </h1>
+
+                    <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Isıtmalı açık olimpik havuzumuzda yılbaşı ışıkları altında yüzün, Noel Baba Havuz Partisi'ne katılın veya yeni yıl sabahı geleneksel kış yüzüşüyle sınırlarınızı aşın.
+                    </p>
+
+                    <!-- Yılbaşı Geri Sayım Sayacı -->
+                    <div class="pt-2">
+                        <p class="text-xs uppercase tracking-widest text-festive-gold font-semibold mb-3">Büyük Yılbaşı Dalışına Kalan Süre</p>
+                        <div class="grid grid-cols-4 gap-3 max-w-md mx-auto lg:mx-0">
+                            <div class="glass-card rounded-2xl p-3 text-center border-t-2 border-festive-red">
+                                <span id="cd-days" class="block text-2xl sm:text-3xl font-extrabold text-white">00</span>
+                                <span class="text-[11px] text-cyan-200 uppercase">Gün</span>
+                            </div>
+                            <div class="glass-card rounded-2xl p-3 text-center border-t-2 border-festive-emerald">
+                                <span id="cd-hours" class="block text-2xl sm:text-3xl font-extrabold text-white">00</span>
+                                <span class="text-[11px] text-cyan-200 uppercase">Saat</span>
+                            </div>
+                            <div class="glass-card rounded-2xl p-3 text-center border-t-2 border-festive-gold">
+                                <span id="cd-mins" class="block text-2xl sm:text-3xl font-extrabold text-white">00</span>
+                                <span class="text-[11px] text-cyan-200 uppercase">Dakika</span>
+                            </div>
+                            <div class="glass-card rounded-2xl p-3 text-center border-t-2 border-pool-light">
+                                <span id="cd-secs" class="block text-2xl sm:text-3xl font-extrabold text-pool-light">00</span>
+                                <span class="text-[11px] text-cyan-200 uppercase">Saniye</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aksiyon Butonları -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                        <a href="#etkinlikler" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-festive-red to-festive-crimson hover:from-red-500 hover:to-red-700 text-white font-bold shadow-xl shadow-red-900/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                            <i data-lucide="calendar-heart" class="w-5 h-5 text-festive-goldLight"></i>
+                            <span>Etkinlikleri Keşfet</span>
+                        </a>
+                        <a href="#paketler" class="w-full sm:w-auto px-8 py-4 rounded-2xl glass-card hover:bg-white/15 text-white font-semibold border border-pool-light/40 transition flex items-center justify-center gap-2">
+                            <i data-lucide="ticket" class="w-5 h-5 text-pool-light"></i>
+                            <span>Yılbaşı Hediye Kartı Al</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Sağ Görsel / İnteraktif Havuz Durum Kartı -->
+                <div class="lg:col-span-5">
+                    <div class="relative animate-float">
+                        <!-- Ana Görsel Kartı -->
+                        <div class="rounded-3xl overflow-hidden border-2 border-festive-gold/40 shadow-2xl relative bg-pool-dark">
+                            <img 
+                                src="https://images.unsplash.com/photo-1519315901367-f34ff9154487?auto=format&fit=crop&w=900&q=80" 
+                                alt="Kışın Isıtmalı Açık Yüzme Havuzu" 
+                                onerror="this.onerror=null;this.src='https://placehold.co/800x600/083344/22d3ee?text=Kutup+Kulaclari+Havuzu';"
+                                class="w-full h-80 sm:h-96 object-cover opacity-85"
+                            >
+                            <div class="absolute inset-0 bg-gradient-to-t from-pool-deep via-pool-deep/30 to-transparent"></div>
+                            
+                            <!-- Canlı Havuz Telemetri Rozeti -->
+                            <div class="absolute top-4 left-4 right-4 flex justify-between items-center">
+                                <span class="px-3 py-1.5 rounded-full bg-festive-pine/90 backdrop-blur-md text-xs font-semibold text-emerald-200 border border-emerald-400/30 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    Isıtmalı Havuz Aktif
+                                </span>
+                                <span class="px-3 py-1.5 rounded-full bg-pool-deep/90 backdrop-blur-md text-xs font-bold text-festive-gold border border-festive-gold/30">
+                                    🎄 Özel Dekorasyon
+                                </span>
+                            </div>
+
+                            <!-- Alt Bilgi Paneli -->
+                            <div class="absolute bottom-4 left-4 right-4 glass-card rounded-2xl p-4">
+                                <div class="grid grid-cols-3 gap-2 text-center divide-x divide-white/15">
+                                    <div>
+                                        <span class="text-xs text-slate-300 block">Havuz Suyu</span>
+                                        <span class="text-lg sm:text-xl font-bold text-pool-light">28.5°C</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-xs text-slate-300 block">Hava Sıcaklığı</span>
+                                        <span class="text-lg sm:text-xl font-bold text-white">-2°C ❄️</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-xs text-slate-300 block">Kulvar</span>
+                                        <span class="text-lg sm:text-xl font-bold text-festive-gold">8 Olimpik</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Yüzen Süs Kartı -->
+                        <div class="hidden sm:flex items-center gap-3 absolute -bottom-6 -left-6 bg-gradient-to-r from-festive-pine to-emerald-800 p-4 rounded-2xl border border-festive-gold/40 shadow-xl">
+                            <div class="w-10 h-10 rounded-xl bg-festive-gold/20 flex items-center justify-center text-2xl">
+                                ☕
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-festive-goldLight">Yüzme Sonrası İkram</p>
+                                <p class="text-xs text-emerald-100">Sıcak Tarçınlı Salep & Zencefilli Kurabiye</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Yılbaşı Özel Yüzme Etkinlikleri Bölümü -->
+    <section id="etkinlikler" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Başlık & Filtre -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <span class="text-festive-gold font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-2">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Aralık & Ocak Takvimi
+                    </span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white">Yılbaşı Özel Yüzme Etkinlikleri</h2>
+                </div>
+
+                <!-- Kategori Filtre Butonları -->
+                <div class="flex flex-wrap gap-2" id="event-filters">
+                    <button data-filter="all" class="filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-festive-red text-white shadow-md transition cursor-pointer">Tümü</button>
+                    <button data-filter="parti" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold glass-card text-slate-200 hover:bg-white/15 transition cursor-pointer">Eğlence & Parti</button>
+                    <button data-filter="maraton" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold glass-card text-slate-200 hover:bg-white/15 transition cursor-pointer">Yarış & Maraton</button>
+                    <button data-filter="soguk" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold glass-card text-slate-200 hover:bg-white/15 transition cursor-pointer">Kış Meydan Okuması</button>
+                </div>
+            </div>
+
+            <!-- Etkinlik Kartları Grid -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="events-grid">
+                
+                <!-- Etkinlik 1: Noel Baba Havuz Partisi -->
+                <article data-category="parti" class="event-card glass-card rounded-3xl overflow-hidden border border-white/15 hover:border-festive-gold/60 transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80" 
+                                alt="Noel Baba Havuz Partisi" 
+                                onerror="this.onerror=null;this.src='https://placehold.co/600x400/991b1b/fde68a?text=Noel+Baba+Havuz+Partisi';"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            >
+                            <div class="absolute inset-0 bg-gradient-to-t from-pool-dark via-transparent to-transparent"></div>
+                            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-festive-red text-white text-xs font-bold shadow">
+                                🎅 26 Aralık • 19:00
+                            </span>
+                            <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-pool-deep/85 text-pool-light text-xs font-semibold backdrop-blur-sm">
+                                Aile & Genç
+                            </span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-festive-gold transition">Noel Baba Havuz Partisi</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                Su altı LED ışık gösterileri, DJ performansı, kırmızı yılbaşı boneleriyle bayrak yarışı ve havuz kenarında sıcak çikolata ikramı!
+                            </p>
+                            <div class="flex items-center gap-4 text-xs text-cyan-200 border-t border-white/10 pt-4">
+                                <span class="flex items-center gap-1"><i data-lucide="thermometer" class="w-4 h-4 text-pool-light"></i> 29°C Su</span>
+                                <span class="flex items-center gap-1"><i data-lucide="users" class="w-4 h-4 text-festive-gold"></i> 18 Kontenjan Kaldı</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <button onclick="selectEventForRegistration('Noel Baba Havuz Partisi (26 Aralık)')" class="w-full py-3 rounded-xl bg-white/10 hover:bg-festive-red text-white font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Etkinliğe Kayıt Ol</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Etkinlik 2: Yılbaşı Gece Maratonu -->
+                <article data-category="maraton" class="event-card glass-card rounded-3xl overflow-hidden border border-festive-gold/40 gold-glow transition duration-300 flex flex-col justify-between group relative">
+                    <div class="absolute -top-3 right-6 z-20 bg-gradient-to-r from-festive-gold to-amber-600 text-pool-deep text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg">
+                        ⭐ En Popüler
+                    </div>
+                    <div>
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80" 
+                                alt="Yılbaşı Kulaç Maratonu" 
+                                onerror="this.onerror=null;this.src='https://placehold.co/600x400/064e3b/fde68a?text=Yilbasi+Kulac+Maratonu';"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            >
+                            <div class="absolute inset-0 bg-gradient-to-t from-pool-dark via-transparent to-transparent"></div>
+                            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-festive-emerald text-white text-xs font-bold shadow">
+                                🏆 30 Aralık • 18:00
+                            </span>
+                            <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-pool-deep/85 text-pool-light text-xs font-semibold backdrop-blur-sm">
+                                2027m Mesafe
+                            </span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-festive-gold transition">2027 Metre Yılbaşı Maratonu</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                Yeni yıla özel 2027 metrelik dayanıklılık parkuru! Bireysel veya 4 kişilik takım halinde yüzün, özel tasarım kar tanesi madalyanızı kazanın.
+                            </p>
+                            <div class="flex items-center gap-4 text-xs text-cyan-200 border-t border-white/10 pt-4">
+                                <span class="flex items-center gap-1"><i data-lucide="award" class="w-4 h-4 text-festive-gold"></i> Özel Madalya</span>
+                                <span class="flex items-center gap-1"><i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> 9 Kontenjan Kaldı</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <button onclick="selectEventForRegistration('2027 Metre Yılbaşı Maratonu (30 Aralık)')" class="w-full py-3 rounded-xl bg-gradient-to-r from-festive-emerald to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-lg cursor-pointer">
+                            <span>Maratona Katıl</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Etkinlik 3: Yeni Yıl Kış Yüzüşü -->
+                <article data-category="soguk" class="event-card glass-card rounded-3xl overflow-hidden border border-white/15 hover:border-pool-light/60 transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=800&q=80" 
+                                alt="Yeni Yıl Sabahı Kış Yüzüşü" 
+                                onerror="this.onerror=null;this.src='https://placehold.co/600x400/0e7490/ffffff?text=Yeni+Yil+Kis+Yuzusu';"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            >
+                            <div class="absolute inset-0 bg-gradient-to-t from-pool-dark via-transparent to-transparent"></div>
+                            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-pool-mid text-white text-xs font-bold shadow">
+                                ❄️ 1 Ocak • 09:30
+                            </span>
+                            <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-pool-deep/85 text-amber-300 text-xs font-semibold backdrop-blur-sm">
+                                Geleneksel
+                            </span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-pool-light transition">Yeni Yıl İlk Kulaç & Kış Yüzüşü</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                Yılın ilk sabahında buharı tüten açık havuzda veya cesurlar için 14°C soğuk terapi havuzunda zihninizi ve bedeninizi tazeleyin. Sauna dahil!
+                            </p>
+                            <div class="flex items-center gap-4 text-xs text-cyan-200 border-t border-white/10 pt-4">
+                                <span class="flex items-center gap-1"><i data-lucide="flame" class="w-4 h-4 text-festive-red"></i> Sauna & Kahvaltı</span>
+                                <span class="flex items-center gap-1"><i data-lucide="users" class="w-4 h-4 text-pool-light"></i> 24 Kontenjan Kaldı</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6">
+                        <button onclick="selectEventForRegistration('Yeni Yıl İlk Kulaç & Kış Yüzüşü (1 Ocak)')" class="w-full py-3 rounded-xl bg-white/10 hover:bg-pool-mid text-white font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Yerini Ayırt</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Kış Yüzme İpuçları & Etkileşimli Hazırlık Rehberi -->
+    <section id="ipuclari" class="py-20 bg-pool-dark/70 border-y border-white/10 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-pool-light font-bold text-xs uppercase tracking-widest">Uzman Antrenör Tavsiyeleri</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">Kışın Güvenli ve Keyifli Yüzme İpuçları</h2>
+                <p class="text-slate-300 text-sm sm:text-base">
+                    Soğuk havalarda yüzmek bağışıklık sistemini güçlendirir ve endorfin salgısını artırır. Doğru hazırlıkla kış yüzüşünü eşsiz bir ritüele dönüştürün.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- İpucu 1 -->
+                <div class="glass-card p-6 rounded-3xl border-b-4 border-festive-red hover:-translate-y-1 transition">
+                    <div class="w-12 h-12 rounded-2xl bg-festive-red/20 text-festive-red flex items-center justify-center mb-4">
+                        <i data-lucide="flame" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">1. Dinamik Isınma</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Suya girmeden önce 10 dakika boyunca omuz çevirme, hafif koşu ve esneme hareketleriyle kas ısınızı artırın.
+                    </p>
+                </div>
+
+                <!-- İpucu 2 -->
+                <div class="glass-card p-6 rounded-3xl border-b-4 border-pool-light hover:-translate-y-1 transition">
+                    <div class="w-12 h-12 rounded-2xl bg-pool-light/20 text-pool-light flex items-center justify-center mb-4">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">2. Çift Bone & Termal Ekipman</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Vücut ısısının %30'u baştan kaybedilir. Silikon + neopren çift bone ve buğu önleyici gözlük kullanın.
+                    </p>
+                </div>
+
+                <!-- İpucu 3 -->
+                <div class="glass-card p-6 rounded-3xl border-b-4 border-festive-emerald hover:-translate-y-1 transition">
+                    <div class="w-12 h-12 rounded-2xl bg-festive-emerald/20 text-emerald-400 flex items-center justify-center mb-4">
+                        <i data-lucide="wind" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">3. Kontrollü Nefes</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Suya ilk temasta panik nefesinden kaçının. Yavaşça suya girip burundan alıp ağızdan vererek nabzınızı dengeleyin.
+                    </p>
+                </div>
+
+                <!-- İpucu 4 -->
+                <div class="glass-card p-6 rounded-3xl border-b-4 border-festive-gold hover:-translate-y-1 transition">
+                    <div class="w-12 h-12 rounded-2xl bg-festive-gold/20 text-festive-gold flex items-center justify-center mb-4">
+                        <i data-lucide="coffee" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">4. Hızlı Kurulanma</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Havuz çıkışında panço havlunuzu hemen giyin, kuru kıyafetlere geçin ve ılık bitki çayınızı yudumlayın.
+                    </p>
+                </div>
+            </div>
+
+            <!-- İnteraktif Kış Çantası Kontrol Listesi -->
+            <div class="mt-12 glass-card rounded-3xl p-6 sm:p-8 border border-pool-light/25">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                            <span>🎒</span> Kış Yüzme Çantası Kontrol Listesi
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-300">Havuz yoluna çıkmadan önce hazırladığınız ekipmanları işaretleyin:</p>
+                    </div>
+                    <div class="text-sm font-bold text-festive-gold bg-pool-deep/80 px-4 py-2 rounded-full border border-festive-gold/30 self-start">
+                        Hazırlık Durumu: <span id="checklist-progress">0 / 6</span>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3" id="gear-checklist">
+                    <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 cursor-pointer transition border border-white/10">
+                        <input type="checkbox" class="gear-item w-5 h-5 accent-festive-emerald rounded cursor-pointer">
+                        <span class="text-sm text-slate-200">Silikon + Yılbaşı Temalı Bone</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 cursor-pointer transition border border-white/10">
+                        <input type="checkbox" class="gear-item w-5 h-5 accent-festive-emerald rounded cursor-pointer">
+                        <span class="text-sm text-slate-200">Buğu Önleyici Yüzücü Gözlüğü</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 cursor-pointer transition border border-white/10">
+                        <input type="checkbox" class="gear-item w-5 h-5 accent-festive-emerald rounded cursor-pointer">
+                        <span class="text-sm text-slate-200">Kalın Mikrofiber Panço Bornoz</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 cursor-pointer transition border border-white/10">
+                        <input type="checkbox" class="gear-item w-5 h-5 accent-festive-emerald rounded cursor-pointer">
+                        <span class="text-sm text-slate-200">Kaydırmaz Termal Havuz Terliği</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 cursor-pointer transition border border-white/10">
+                        <input type="checkbox" class="gear-item w-5 h-5 accent-festive-emerald rounded cursor-pointer">
+                        <span class="text-sm text-slate-200">Çıkış İçin Yün Bere & Eldiven</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 cursor-pointer transition border border-white/10">
+                        <input type="checkbox" class="gear-item w-5 h-5 accent-festive-emerald rounded cursor-pointer">
+                        <span class="text-sm text-slate-200">Termosta Sıcak Zencefil Çayı</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Yılbaşı Hediye Kartları & Üyelik Paketleri -->
+    <section id="paketler" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-festive-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2">
+                    <i data-lucide="gift" class="w-4 h-4"></i> Sevdiklerinize Sağlık Hediye Edin
+                </span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">Yılbaşı Hediye Kartları & Üyelikler</h2>
+                <p class="text-slate-300 text-sm sm:text-base">
+                    Yeni yılda kendinize veya sevdiklerinize unutulmaz bir su deneyimi armağan edin. Tüm paketler özel altın varaklı dijital hediye sertifikasıyla sunulur.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8 items-stretch">
+                <!-- Paket 1: Kar Tanesi Hediye Kartı -->
+                <div class="glass-card rounded-3xl p-8 border border-white/15 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-pool-light/20 text-pool-light text-xs font-bold">Hediye Kartı</span>
+                            <span class="text-2xl">❄️</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-1">Kar Tanesi Deneyim Kartı</h3>
+                        <p class="text-slate-400 text-sm mb-6">Kış yüzüşüne başlamak isteyenler için ideal hediye</p>
+                        
+                        <div class="mb-6">
+                            <span class="text-4xl font-extrabold text-white">₺1.450</span>
+                            <span class="text-slate-400 text-sm"> / Tek Seferlik</span>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-slate-200 mb-8">
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-pool-light shrink-0"></i>
+                                <span>4 Seans Isıtmalı Olimpik Havuz Girişi</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-pool-light shrink-0"></i>
+                                <span>Yılbaşı Özel Silikon Yüzücü Bonesi</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-pool-light shrink-0"></i>
+                                <span>Sauna & Buhar Odası Kullanımı</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-pool-light shrink-0"></i>
+                                <span>İsme Özel Dijital Hediye Sertifikası</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="selectPackageForRegistration('Kar Tanesi Deneyim Kartı (₺1.450)')" class="w-full py-3.5 rounded-2xl border border-pool-light text-pool-light hover:bg-pool-light hover:text-pool-deep font-bold transition cursor-pointer">
+                        Hediye Kartı Seç
+                    </button>
+                </div>
+
+                <!-- Paket 2: Altın Kulaç VIP (Öne Çıkan) -->
+                <div class="rounded-3xl p-8 bg-gradient-to-b from-festive-pine via-pool-dark to-pool-deep border-2 border-festive-gold gold-glow flex flex-col justify-between relative transform lg:-translate-y-3">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-festive-red to-festive-gold text-white text-xs font-extrabold px-4 py-1.5 rounded-full shadow-lg uppercase tracking-wider">
+                        🎄 Yılbaşı Özel %25 İndirim
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-4 mt-2">
+                            <span class="px-3 py-1 rounded-full bg-festive-gold/20 text-festive-gold text-xs font-bold">3 Aylık Kış Üyeliği</span>
+                            <span class="text-2xl">👑</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-1">Altın Kulaç Kış Paketi</h3>
+                        <p class="text-emerald-200/80 text-sm mb-6">Sınırsız yüzme, özel ders ve tüm yılbaşı etkinlikleri</p>
+                        
+                        <div class="mb-6 flex items-baseline gap-2">
+                            <span class="text-4xl font-extrabold text-festive-gold">₺4.900</span>
+                            <span class="text-slate-400 text-sm line-through">₺6.500</span>
+                            <span class="text-slate-300 text-xs">/ 3 Ay</span>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-slate-100 mb-8">
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-festive-gold shrink-0"></i>
+                                <span>3 Ay Boyunca Sınırsız Kulvar Erişimi</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-festive-gold shrink-0"></i>
+                                <span>Tüm Yılbaşı Partileri & Maratonlara Ücretsiz Katılım</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-festive-gold shrink-0"></i>
+                                <span>2 Özel Teknik Geliştirme Dersi (Birebir)</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-festive-gold shrink-0"></i>
+                                <span>Kutup Kulaçları Termal Panço Havlu Hediyesi</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-festive-gold shrink-0"></i>
+                                <span>1 Arkadaşınız İçin Ücretsiz Misafir Bileti</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="selectPackageForRegistration('Altın Kulaç Kış Paketi - 3 Aylık (₺4.900)')" class="w-full py-4 rounded-2xl bg-gradient-to-r from-festive-red to-festive-crimson hover:from-red-500 hover:to-red-700 text-white font-bold shadow-xl shadow-red-950/50 transition cursor-pointer">
+                        VIP Paketi Başlat
+                    </button>
+                </div>
+
+                <!-- Paket 3: Aile & Çift Paketi -->
+                <div class="glass-card rounded-3xl p-8 border border-white/15 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-festive-emerald/25 text-emerald-300 text-xs font-bold">Çift & Aile</span>
+                            <span class="text-2xl">🦌</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-1">Kızak Takımı Aile Paketi</h3>
+                        <p class="text-slate-400 text-sm mb-6">2 yetişkin + 1 çocuk için ortak kış yüzme paketi</p>
+                        
+                        <div class="mb-6">
+                            <span class="text-4xl font-extrabold text-white">₺3.200</span>
+                            <span class="text-slate-400 text-sm"> / Aylık</span>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-slate-200 mb-8">
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                                <span>Hafta Sonu Aile Kulvarı Kullanımı</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                                <span>Çocuklar İçin Yılbaşı Su Oyunları Atölyesi</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                                <span>Noel Baba Havuz Partisi Aile Davetiyesi</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                                <span>Ücretsiz Otopark & Soyunma Dolabı</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="selectPackageForRegistration('Kızak Takımı Aile Paketi (₺3.200)')" class="w-full py-3.5 rounded-2xl border border-emerald-400/60 text-emerald-300 hover:bg-festive-emerald hover:text-white font-bold transition cursor-pointer">
+                        Aile Paketini Seç
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- İnteraktif Kayıt ve İletişim Formu -->
+    <section id="kayit" class="py-20 bg-gradient-to-b from-pool-deep to-pool-dark border-t border-white/10 relative">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-card rounded-3xl overflow-hidden border border-festive-gold/30 shadow-2xl grid lg:grid-cols-12">
+                
+                <!-- Sol İletişim & Kulüp Bilgileri -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-festive-pine via-pool-dark to-pool-deep p-8 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-festive-gold/20 text-festive-gold text-xs font-bold mb-4">
+                            🎄 Kutup Kulaçları Kayıt Masası
+                        </span>
+                        <h2 class="font-serif text-3xl font-bold text-white mb-4">Dalgalara ve Kutlamaya Katılın!</h2>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-8">
+                            Etkinlik rezervasyonu, yılbaşı hediye kartı siparişi veya deneme dersi talebiniz için formu doldurun. Ekibimiz 30 dakika içinde sizinle iletişime geçsin.
+                        </p>
+
+                        <div class="space-y-5 text-sm">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-pool-light shrink-0">
+                                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white">Tesis Konumu</h4>
+                                    <p class="text-slate-300 text-xs mt-0.5">Kuzey Sahil Bulvarı No: 24, Olimpik Su Sporları Kompleksi</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-festive-gold shrink-0">
+                                    <i data-lucide="clock" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white">Yılbaşı Çalışma Saatleri</h4>
+                                    <p class="text-slate-300 text-xs mt-0.5">Hafta İçi: 06:30 - 23:00 • 31 Aralık: 08:00 - 01:00</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-festive-red shrink-0">
+                                    <i data-lucide="phone-call" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white">Doğrudan İletişim</h4>
+                                    <p class="text-slate-300 text-xs mt-0.5">+90 (212) 555 20 27 • merhaba@kutupkulaclari.com</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Yılbaşı Promosyon Kodu Kopyalama -->
+                    <div class="mt-10 p-4 rounded-2xl bg-black/30 border border-dashed border-festive-gold/50">
+                        <p class="text-xs text-slate-300 mb-2">İlk kayıt indirimi için yılbaşı kupon kodunuz:</p>
+                        <div class="flex items-center justify-between gap-2">
+                            <code id="promo-code" class="text-base font-extrabold tracking-wider text-festive-gold">YILBASI2027</code>
+                            <button type="button" onclick="copyPromoCode()" class="px-3 py-1.5 rounded-lg bg-festive-gold/20 hover:bg-festive-gold text-festive-gold hover:text-pool-deep text-xs font-bold transition cursor-pointer">
+                                Kopyala
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Kayıt Formu -->
+                <div class="lg:col-span-7 p-8 sm:p-10">
+                    <form id="registration-form" class="space-y-5">
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="fullName" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Adınız Soyadınız *</label>
+                                <input type="text" id="fullName" required placeholder="Örn: Deniz Yılmaz" class="w-full px-4 py-3.5 rounded-xl bg-pool-deep/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-pool-light transition text-sm">
+                            </div>
+                            <div>
+                                <label for="phone" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Telefon Numaranız *</label>
+                                <input type="tel" id="phone" required placeholder="05XX XXX XX XX" class="w-full px-4 py-3.5 rounded-xl bg-pool-deep/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-pool-light transition text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">E-Posta Adresi *</label>
+                                <input type="email" id="email" required placeholder="deniz@ornek.com" class="w-full px-4 py-3.5 rounded-xl bg-pool-deep/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-pool-light transition text-sm">
+                            </div>
+                            <div>
+                                <label for="swimLevel" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Yüzme Seviyeniz</label>
+                                <select id="swimLevel" class="w-full px-4 py-3.5 rounded-xl bg-pool-deep/80 border border-white/15 text-white focus:outline-none focus:border-pool-light transition text-sm">
+                                    <option value="Başlangıç">Başlangıç (Temel Yüzme)</option>
+                                    <option value="Orta" selected>Orta Seviye (Düzenli Yüzücü)</option>
+                                    <option value="İleri">İleri Seviye / Master Sporcu</option>
+                                    <option value="Sadece Parti">Sadece Etkinlik / Parti Katılımı</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="selectedInterest" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">İlgilendiğiniz Etkinlik veya Paket *</label>
+                            <select id="selectedInterest" class="w-full px-4 py-3.5 rounded-xl bg-pool-deep/80 border border-festive-gold/40 text-white focus:outline-none focus:border-festive-gold transition text-sm">
+                                <option value="Noel Baba Havuz Partisi (26 Aralık)">🎅 Noel Baba Havuz Partisi (26 Aralık)</option>
+                                <option value="2027 Metre Yılbaşı Maratonu (30 Aralık)">🏆 2027 Metre Yılbaşı Maratonu (30 Aralık)</option>
+                                <option value="Yeni Yıl İlk Kulaç & Kış Yüzüşü (1 Ocak)">❄️ Yeni Yıl İlk Kulaç & Kış Yüzüşü (1 Ocak)</option>
+                                <option value="Kar Tanesi Deneyim Kartı (₺1.450)">🎁 Kar Tanesi Deneyim Kartı (₺1.450)</option>
+                                <option value="Altın Kulaç Kış Paketi - 3 Aylık (₺4.900)">👑 Altın Kulaç Kış Paketi - 3 Aylık (₺4.900)</option>
+                                <option value="Kızak Takımı Aile Paketi (₺3.200)">🦌 Kızak Takımı Aile Paketi (₺3.200)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="notes" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Ek Notlar / Hediye Kartı Mesajınız</label>
+                            <textarea id="notes" rows="3" placeholder="Hediye kartı ise alıcının adını yazabilir veya sorularınızı iletebilirsiniz..." class="w-full px-4 py-3 rounded-xl bg-pool-deep/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-pool-light transition text-sm"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-festive-red via-red-600 to-festive-crimson hover:from-red-500 hover:to-red-700 text-white font-bold text-base shadow-xl shadow-red-900/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="send" class="w-5 h-5 text-festive-goldLight"></i>
+                            <span>Kaydı Tamamla ve Yerimi Ayırt</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="bg-pool-deep border-t border-white/10 py-12 text-slate-400 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">🏊‍♂️🎄</span>
+                <div>
+                    <span class="font-serif font-bold text-white text-lg">Kutup Kulaçları</span>
+                    <p class="text-xs text-slate-400">Mutlu, Sağlıklı ve Bol Kulaçlı Bir Yeni Yıl Dileriz!</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-6 text-xs">
+                <a href="#etkinlikler" class="hover:text-white transition">Etkinlik Takvimi</a>
+                <a href="#ipuclari" class="hover:text-white transition">Güvenlik Kuralları</a>
+                <a href="#paketler" class="hover:text-white transition">Hediye Kartları</a>
+                <a href="#kayit" class="hover:text-white transition">İletişim</a>
+            </div>
+            <p class="text-xs text-slate-500">© 2026 Kutup Kulaçları Yüzme Kulübü. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <!-- Özel Bildirim / Onay Modalı (alert() yerine) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-card max-w-md w-full rounded-3xl p-6 sm:p-8 border-2 border-festive-gold/50 text-center shadow-2xl transform transition-all">
+            <div id="modal-icon" class="w-16 h-16 rounded-2xl bg-festive-emerald/20 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-3xl">
+                🎄
+            </div>
+            <h3 id="modal-title" class="font-serif text-2xl font-bold text-white mb-2">Kaydınız Alındı!</h3>
+            <p id="modal-message" class="text-slate-300 text-sm leading-relaxed mb-6">
+                Yılbaşı etkinliğimize başvurunuz başarıyla oluşturuldu.
+            </p>
+            <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-festive-emerald to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold transition cursor-pointer">
+                Harika, Teşekkürler!
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Etkileşimleri -->
+    <script>
+        // Lucide ikonlarını başlat
+        lucide.createIcons();
+
+        // 1. MOBİL MENÜ KONTROLÜ
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Mobil menü linkine tıklanınca menüyü kapat
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 2. KAR YAĞIŞI ANİMASYONU (HTML5 CANVAS)
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let snowActive = true;
+        let snowflakes = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createSnowflakes() {
+            const count = window.innerWidth < 640 ? 45 : 90;
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 3 + 1.2,
+                    speedY: Math.random() * 1.2 + 0.4,
+                    speedX: Math.random() * 0.6 - 0.3,
+                    opacity: Math.random() * 0.6 + 0.3
+                });
+            }
+        }
+        createSnowflakes();
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (snowActive) {
+                snowflakes.forEach(flake => {
+                    ctx.beginPath();
+                    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(236, 254, 255, ${flake.opacity})`;
+                    ctx.fill();
+
+                    flake.y += flake.speedY;
+                    flake.x += flake.speedX;
+
+                    if (flake.y > canvas.height) {
+                        flake.y = -5;
+                        flake.x = Math.random() * canvas.width;
+                    }
+                    if (flake.x > canvas.width) flake.x = 0;
+                    if (flake.x < 0) flake.x = canvas.width;
+                });
+            }
+            requestAnimationFrame(drawSnow);
+        }
+        drawSnow();
+
+        // Kar aç/kapat butonu
+        const toggleSnowBtn = document.getElementById('toggle-snow-btn');
+        const snowStatusText = document.getElementById('snow-status-text');
+        toggleSnowBtn.addEventListener('click', () => {
+            snowActive = !snowActive;
+            snowStatusText.textContent = snowActive ? 'Kar Yağışı: Açık' : 'Kar Yağışı: Kapalı';
+            if (!snowActive) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+
+        // 3. YILBAŞI GERİ SAYIM SAYACI
+        function updateCountdown() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            // Hedef: Bir sonraki 1 Ocak 00:00
+            const newYear = new Date(`January 1, ${currentYear + 1} 00:00:00`);
+            const diff = newYear - now;
+
+            if (diff > 0) {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / 1000 / 60) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+                document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+                document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 4. ETKİNLİK KATEGORİ FİLTRELEME
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const eventCards = document.querySelectorAll('.event-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Aktif buton stilini güncelle
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-festive-red', 'text-white', 'shadow-md');
+                    b.classList.add('glass-card', 'text-slate-200');
+                });
+                btn.classList.remove('glass-card', 'text-slate-200');
+                btn.classList.add('bg-festive-red', 'text-white', 'shadow-md');
+
+                const filter = btn.getAttribute('data-filter');
+                eventCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // 5. KIŞ YÜZME ÇANTASI KONTROL LİSTESİ
+        const gearCheckboxes = document.querySelectorAll('.gear-item');
+        const checklistProgress = document.getElementById('checklist-progress');
+
+        gearCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                const checkedCount = document.querySelectorAll('.gear-item:checked').length;
+                checklistProgress.textContent = `${checkedCount} / ${gearCheckboxes.length}`;
+                if (checkedCount === gearCheckboxes.length) {
+                    checklistProgress.textContent = '6 / 6 • Havuza Hazırsınız! 🎉';
+                }
+            });
+        });
+
+        // 6. ETKİNLİK / PAKET SEÇİMİ VE KAYIT FORMUNA YÖNLENDİRME
+        function selectEventForRegistration(itemName) {
+            const selectEl = document.getElementById('selectedInterest');
+            for (let i = 0; i < selectEl.options.length; i++) {
+                if (selectEl.options[i].value === itemName) {
+                    selectEl.selectedIndex = i;
+                    break;
+                }
+            }
+            document.getElementById('kayit').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function selectPackageForRegistration(packageName) {
+            selectEventForRegistration(packageName);
+        }
+
+        // 7. PROMOSYON KODU KOPYALAMA (execCommand fallback ile)
+        function copyPromoCode() {
+            const codeText = document.getElementById('promo-code').innerText;
+            const tempInput = document.createElement('input');
+            tempInput.value = codeText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showModal('🎁', 'Kupon Kopyalandı!', `"${codeText}" indirim kodunuz panoya kopyalandı. Kayıt sırasında kullanabilirsiniz.`);
+            } catch (err) {
+                showModal('🎁', 'Yılbaşı Kuponunuz', `İndirim kodunuz: ${codeText}`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // 8. KAYIT FORMU GÖNDERİMİ VE ÖZEL MODAL
+        const registrationForm = document.getElementById('registration-form');
+        registrationForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('fullName').value.trim();
+            const interest = document.getElementById('selectedInterest').value;
+
+            showModal(
+                '🎄',
+                `Teşekkürler ${name}!`,
+                `"${interest}" için ön kaydınız başarıyla alındı. Yılbaşı özel davetiyeniz ve havuz giriş bilgileriniz e-posta adresinize gönderildi.`
+            );
+            registrationForm.reset();
+        });
+
+        function showModal(icon, title, message) {
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
